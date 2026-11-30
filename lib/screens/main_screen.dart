@@ -58,6 +58,8 @@ import 'package:kozuchi/features/achievements/data/achievement_service.dart';
 import 'package:kozuchi/features/achievements/presentation/screens/achievement_list_screen.dart';
 import 'package:kozuchi/features/achievements/presentation/widgets/achievement_unlock_overlay.dart';
 import 'package:kozuchi/features/goals/data/goal_api_service.dart';
+import 'package:kozuchi/features/goals/data/goal_service.dart';
+import 'package:kozuchi/features/goals/data/local_goal_service.dart';
 import 'package:kozuchi/core/infrastructure/app_lock_settings_screen.dart';
 import 'package:kozuchi/core/infrastructure/auth_service.dart';
 import 'package:kozuchi/features/goals/presentation/screens/goal_list_screen.dart';
@@ -658,7 +660,12 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   }
 
   void _openGoalList() {
-    final apiService = GoalApiService(baseUrl: Env.goalsApiUrl);
+    // 本番向け GOALS_API_URL が設定されているときだけリモートAPIへ。
+    // 未設定/ループバックの本番ビルドでは端末内（SharedPreferences）で動かす。
+    final apiUrl = Env.goalsApiUrlOrNull;
+    final GoalService apiService = apiUrl == null
+        ? LocalGoalService()
+        : GoalApiService(baseUrl: apiUrl);
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => GoalListScreen(apiService: apiService)));
   }
 

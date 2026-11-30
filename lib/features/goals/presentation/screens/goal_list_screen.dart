@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:takamagahara_ui/takamagahara_ui.dart';
 import 'package:kozuchi/core/widgets/empty_state.dart';
 import 'package:kozuchi/features/goals/data/goal.dart';
-import 'package:kozuchi/features/goals/data/goal_api_service.dart';
+import 'package:kozuchi/features/goals/data/goal_service.dart';
 import 'package:kozuchi/features/goals/data/goal_forecast.dart';
 import 'package:kozuchi/features/goals/presentation/screens/goal_form_screen.dart';
 
@@ -11,7 +11,7 @@ import 'package:kozuchi/features/goals/presentation/screens/goal_form_screen.dar
 /// 各目標のタイトル・目標金額・期限・進捗バー・ステータスを表示する。
 /// 完了した目標は視覚的に区別される。
 class GoalListScreen extends StatefulWidget {
-  final GoalApiService apiService;
+  final GoalService apiService;
 
   const GoalListScreen({super.key, required this.apiService});
 

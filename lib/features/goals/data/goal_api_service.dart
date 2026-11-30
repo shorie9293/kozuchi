@@ -3,11 +3,12 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import 'goal.dart';
+import 'goal_service.dart';
 
 /// 目標管理 API サービス
 ///
 /// kozuchiサーバーの /api/goals エンドポイントと通信する。
-class GoalApiService {
+class GoalApiService implements GoalService {
   final String _baseUrl;
   final http.Client _client;
   final String _userId;

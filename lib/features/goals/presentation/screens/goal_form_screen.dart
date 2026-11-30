@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:kozuchi/core/text/amount_parser.dart';
 import 'package:kozuchi/features/goals/data/goal.dart';
-import 'package:kozuchi/features/goals/data/goal_api_service.dart';
+import 'package:kozuchi/features/goals/data/goal_service.dart';
 import 'package:kozuchi/core/input/input_limits.dart';
 
 /// 目標作成・編集画面
@@ -9,7 +9,7 @@ import 'package:kozuchi/core/input/input_limits.dart';
 /// 新規作成時は [existingGoal] = null。
 /// 編集時は [existingGoal] に既存の目標を渡す。
 class GoalFormScreen extends StatefulWidget {
-  final GoalApiService apiService;
+  final GoalService apiService;
   final Goal? existingGoal;
 
   const GoalFormScreen({

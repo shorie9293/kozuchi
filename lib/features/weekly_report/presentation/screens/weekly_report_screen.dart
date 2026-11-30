@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:kozuchi/core/infrastructure/env.dart';
 import 'package:kozuchi/features/weekly_report/data/weekly_report.dart';
 import 'package:kozuchi/features/weekly_report/data/weekly_report_api_service.dart';
 import 'package:kozuchi/features/weekly_report/data/weekly_report_service.dart';
@@ -10,8 +11,10 @@ import 'package:kozuchi/domain/services/expense_repository_impl.dart';
 /// 今週の支出集計TOP3・SATORI変動・アドバイザー助言を表示する。
 /// バックボタン・ローディング・エラー状態を完備。
 ///
-/// デフォルトでは kozuchi サーバーAPI（GET /api/weekly-report）から
-/// データを取得する。[repository] を注入するとローカル集計モードに切替。
+/// APIを使うのは「apiService が注入された」か「本番向けの
+/// WEEKLY_REPORT_API_URL が設定されている」場合のみ。
+/// それ以外（本番の既定）は端末内の実支出をローカル集計する。
+/// [repository] を注入するとローカル集計の参照先を差し替えられる。
 class WeeklyReportScreen extends StatefulWidget {
   /// APIサービス（テスト時に注入可能）
   final WeeklyReportApiService? apiService;
@@ -38,10 +41,13 @@ class _WeeklyReportScreenState extends State<WeeklyReportScreen> {
   WeeklyReport? _report;
   String? _error;
 
-  bool get _useApi => widget.repository == null;
+  /// APIを使うのは注入された apiService があるか、本番向けURLが設定済みのときだけ。
+  /// ループバック等の開発用URLしか無い本番ビルドでは API を叩かずローカル集計へ倒す。
+  bool get _useApi =>
+      widget.apiService != null || Env.weeklyReportApiUrlOrNull != null;
 
   WeeklyReportService get _localService => WeeklyReportService(
-        repository: widget.repository ?? InMemoryExpenseRepository(),
+        repository: widget.repository ?? SharedPrefsExpenseRepository(),
       );
 
   WeeklyReportApiService get _apiService =>

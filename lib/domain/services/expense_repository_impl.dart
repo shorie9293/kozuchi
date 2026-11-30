@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/time/local_calendar_date.dart';
 import '../models/expense_entry.dart';
 import 'expense_repository.dart';
@@ -74,11 +75,26 @@ class SharedPrefsExpenseRepository implements ExpenseRepository {
 
   /// [getPrefs] は全キーを読み出す関数
   /// [setString] はキーに値を書き込む関数
+  ///
+  /// 省略時はアプリ標準の SharedPreferences を用いる
+  /// （`SharedPrefsExpenseRepository()` でそのまま実データを読む）。
   SharedPrefsExpenseRepository({
-    required Future<Map<String, dynamic>> Function() getPrefs,
-    required Future<void> Function(String key, String value) setString,
-  })  : _getPrefs = getPrefs,
-        _setString = setString;
+    Future<Map<String, dynamic>> Function()? getPrefs,
+    Future<void> Function(String key, String value)? setString,
+  })  : _getPrefs = getPrefs ?? _defaultGetPrefs,
+        _setString = setString ?? _defaultSetString;
+
+  static Future<Map<String, dynamic>> _defaultGetPrefs() async {
+    final prefs = await SharedPreferences.getInstance();
+    return <String, dynamic>{
+      for (final key in prefs.getKeys()) key: prefs.get(key),
+    };
+  }
+
+  static Future<void> _defaultSetString(String key, String value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(key, value);
+  }
 
   Future<List<ExpenseEntry>> _loadAll() async {
     final prefs = await _getPrefs();
